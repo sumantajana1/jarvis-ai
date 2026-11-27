@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI V4</title>
+<style>
+body {
+  background:#07111f;
+  color:#00eaff;
+  font-family:Arial;
+  text-align:center;
+  padding:20px;
+}
+.circle {
+  width:150px;height:150px;
+  border:4px solid #00eaff;
+  border-radius:50%;
+  margin:35px auto;
+  display:grid;
+  place-items:center;
+  font-size:55px;
+  box-shadow:0 0 25px #00eaff;
+}
+button {
+  background:#00eaff;
+  border:0;
+  padding:14px 22px;
+  border-radius:25px;
+  margin:8px;
+  font-weight:bold;
+}
+#status,#answer {color:white;margin:20px;}
+#answer {
+  background:#10243a;
+  padding:15px;
+  border-radius:12px;
+}
+</style>
+</head>
+<body>
+
+<h1>JARVIS AI V4</h1>
+<p>SMART VOICE ASSISTANT</p>
+<div class="circle">◉</div>
+
+<button onclick="listen()">🎤 Speak</button>
+<button onclick="speak('নমস্কার! আমি জার্ভিস।')">🔊 Test</button>
+
+<p id="status">প্রস্তুত আছি।</p>
+<div id="answer">প্রশ্ন করো।</div>
+
+<script>
+const statusText = document.getElementById("status");
+const answerBox = document.getElementById("answer");
+
+function speak(t) {
+  speechSynthesis.cancel();
+  answerBox.innerText = t;
+  statusText.innerText = "উত্তর দিচ্ছি...";
+  let msg = new SpeechSynthesisUtterance(t);
+  msg.lang = "bn-IN";
+  speechSynthesis.speak(msg);
+}
+
+async function reply(q) {
+  q = q.toLowerCase().trim();
+
+  if (/youtube/.test(q)) {
+    speak("YouTube খুলছি।");
+    setTimeout(() => window.open("https://youtube.com","_blank"),500);
+    return;
+  }
+
+  if (/google/.test(q)) {
+    speak("Google খুলছি।");
+    setTimeout(() => window.open("https://google.com","_blank"),500);
+    return;
+  }
+
+  if (/whatsapp/.test(q)) {
+    speak("WhatsApp খুলছি।");
+    setTimeout(() => window.open("https://wa.me/","_blank"),500);
+    return;
+  }
+
+  statusText.innerText = "উত্তর খুঁজছি...";
+
+  try {
+    const url = "/?q=" + encodeURIComponent(q); + encodeURIComponent(q);
+    const response = await fetch(url);
+    const data = await response.json();
+
+    speak(data.answer || "উত্তর পাওয়া যায়নি।");
+
+  } catch (error) {
+    speak("Brain সার্ভারের সঙ্গে যোগাযোগ হচ্ছে না।");
+  }
+}
+
+function listen() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!R) {
+    speak("তোমার ব্রাউজারে ভয়েস রিকগনিশন নেই।");
+    return;
+  }
+
+  const rec = new R();
+  rec.lang = "bn-IN";
+
+  rec.onstart = () => statusText.innerText = "শুনছি...";
+
+  rec.onresult = e => {
+    const q = e.results[0][0].transcript;
+    statusText.innerText = "তুমি বলেছ: " + q;
+    reply(q);
+  };
+
+  rec.onerror = e => {
+    statusText.innerText = "সমস্যা: " + e.error;
+  };
+
+  rec.start();
+}
+</script>
+</body>
+</html>
+
